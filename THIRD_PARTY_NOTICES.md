@@ -1,7 +1,7 @@
 # Third-party notices
 
-Jeveration builds on the following third-party code and models. Only the first item is redistributed in this repository;
-the models are downloaded at run time from their own repositories, under their own licenses.
+Jeveration builds on the following third-party code and models. Only the first item and CLIP's merge list (last
+item) are redistributed in this repository; the models are downloaded at run time from their own repositories, under their own licenses.
 
 ## TA-TiTok (1d-tokenizer): code included here
 
@@ -45,3 +45,22 @@ huggingface_hub are installed separately (`requirements.txt`) under their own li
 `convert_mlx.py` writes a folder that contains converted (LoRA-merged, quantized) copies of the Jeveration weights, Qwen3.5-4B with its
 tokenizer files, the TA-TiTok codebook and the CLIP text tower. The folders published as `c2p-cmd/Jeveration-MLX-4bit` and
 `c2p-cmd/Jeveration-MLX-8bit` redistribute these models; all four are released under the Apache License 2.0 on the Hugging Face Hub.
+
+## CLIP's tokenizer merges: included here
+
+`swift/Sources/Jeveration/Resources/clip_merges.txt` holds the 48,894 merges that CLIP uses of `bpe_simple_vocab_16e6.txt.gz`
+(https://github.com/openai/CLIP), and `ClipTokenizer.swift` follows its tokenizer. Both are under the MIT License:
+
+> Copyright (c) 2021 OpenAI
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+> (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge,
+> publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do
+> so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+> MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+> FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+> CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
