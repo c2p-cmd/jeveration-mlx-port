@@ -39,3 +39,9 @@ the models are downloaded at run time from their own repositories, under their o
 
 PyTorch, Transformers, open_clip, flash-linear-attention, OmegaConf, einops, NumPy, Pillow, safetensors and
 huggingface_hub are installed separately (`requirements.txt`) under their own licenses.
+
+## MLX weights of this fork
+
+`convert_mlx.py` writes a folder that contains converted (LoRA-merged, quantized) copies of the Jeveration weights, Qwen3.5-4B with its
+tokenizer files, the TA-TiTok codebook and the CLIP text tower. The folders published as `c2p-cmd/Jeveration-MLX-4bit` and
+`c2p-cmd/Jeveration-MLX-8bit` redistribute these models; all four are released under the Apache License 2.0 on the Hugging Face Hub.
