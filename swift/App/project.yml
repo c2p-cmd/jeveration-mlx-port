@@ -1,0 +1,30 @@
+name: JeverationApp
+options:
+  deploymentTarget: {iOS: "17.0"}
+packages:
+  Jeveration: {path: ..}
+  mlx-swift: {url: https://github.com/ml-explore/mlx-swift, exactVersion: 0.33.0}
+targets:
+  JeverationApp:
+    type: application
+    platform: iOS
+    sources: [JeverationApp.swift]
+    dependencies:
+      - package: Jeveration
+      - {package: mlx-swift, product: MLX}
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.jeveration
+      CODE_SIGN_STYLE: Automatic
+      SWIFT_VERSION: "5.0"
+      TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Jeveration
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+    entitlements:
+      path: JeverationApp.entitlements
+      properties:
+        com.apple.developer.kernel.increased-memory-limit: true

@@ -66,6 +66,7 @@ public final class JeverationPipeline {
         let (state, t) = model.randomState(key: stateKey)
         let logits = model.codeLogits(ids: MLXArray(promptIds(prompt))[.newAxis], state: state, t: t)
         let codes = MLXRandom.categorical(logits, key: codeKey)
+        eval(codes)                                               // frees the backbone's working memory before the decoder runs
         let image = model.decode(codes: codes, clipIds: MLXArray(clipTokenizer.encode(prompt))[.newAxis])
         return Self.cgImage(image[0])
     }

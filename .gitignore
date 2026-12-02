@@ -4,3 +4,8 @@ weights/
 samples/
 .build/
 .swiftpm/
+*.xcodeproj/
+swift/App/Info.plist
+swift/App/*.entitlements
+swift/App/build/
+.DS_Store
