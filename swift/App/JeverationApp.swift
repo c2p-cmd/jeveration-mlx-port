@@ -2,6 +2,7 @@
 // image at once; every image is also written to Documents/last.png and its time and memory are printed.
 import Jeveration
 import MLX
+import Photos
 import SwiftUI
 
 @main
@@ -11,6 +12,16 @@ struct JeverationApp: App {
 
 /// memory iOS still allows this app, in MB
 func availableMB() -> Int { os_proc_available_memory() >> 20 }
+
+func saveToPhotos(_ image: UIImage) async throws {
+    guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
+        throw CocoaError(.userCancelled, userInfo: [NSLocalizedDescriptionKey: "Allow it in Settings > Apps > Jeveration > Photos."])
+    }
+    let png = image.pngData()!
+    try await PHPhotoLibrary.shared().performChanges {
+        PHAssetCreationRequest.forAsset().addResource(with: .photo, data: png, options: nil)
+    }
+}
 
 /// loads the model once and keeps the work off the main thread
 actor Generator {
@@ -54,6 +65,13 @@ struct ContentView: View {
             TextField("Prompt", text: $prompt, axis: .vertical).textFieldStyle(.roundedBorder)
             Button("Generate") { Task { await generate() } }
                 .buttonStyle(.borderedProminent).disabled(busy || prompt.isEmpty)
+            if let image {
+                HStack(spacing: 16) {
+                    Button("Save to Photos", systemImage: "square.and.arrow.down") { Task { await save(image) } }
+                    ShareLink(item: Image(uiImage: image), preview: SharePreview(prompt, image: Image(uiImage: image)))
+                }
+                .buttonStyle(.bordered)
+            }
             Text(status).font(.footnote).foregroundStyle(.secondary)
             Spacer()
         }
@@ -74,6 +92,15 @@ struct ContentView: View {
     private func report(_ text: String) {
         status = text
         print(text)
+    }
+
+    private func save(_ image: UIImage) async {
+        do {
+            try await saveToPhotos(image)
+            report("Saved to Photos")
+        } catch {
+            report("Not saved. \(error.localizedDescription)")
+        }
     }
 
     private func generate() async {

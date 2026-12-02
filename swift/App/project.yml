@@ -22,6 +22,7 @@ targets:
       properties:
         CFBundleDisplayName: Jeveration
         UILaunchScreen: {}
+        NSPhotoLibraryAddUsageDescription: Saves the images you make to your photo library.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
     entitlements:
