@@ -144,32 +144,28 @@ python convert_mlx.py --bits 4 --out weights/mlx-int4
 
 ### Swift (text-to-image only)
 
-`swift/` is a Swift package with the text-to-image model, for the same weights folders. It needs Swift 6.4 (Xcode 27). Swift's
-command-line build cannot compile MLX's GPU kernels without Apple's Metal Toolchain, so these steps take them, already compiled,
-from the official MLX wheel of the matching version:
+`swift/` is a Swift package with the text-to-image model, for the same weights folders. It needs Xcode 27 and Apple's Metal
+Toolchain, which compiles MLX's GPU kernels:
 
 ```bash
+xcodebuild -downloadComponent MetalToolchain                                  # once, 0.8 GB
 cd swift
-swift build --build-system native -c release --product jeveration-generate
-uv pip install --target .build/metal --no-deps mlx-metal==0.32.4
-cp .build/metal/mlx/lib/mlx.metallib .build/arm64-apple-macosx/release/
-.build/arm64-apple-macosx/release/jeveration-generate --weights ../weights/mlx-int4 --prompt "A dragon's egg in a teacup" --out ../samples
+swift build -c release --product jeveration-generate
+.build/out/Products/Release/jeveration-generate --weights ../weights/mlx-int4 --prompt "A dragon's egg in a teacup" --out ../samples
 ```
 
 In code: `let image = try await JeverationPipeline(folder: url).textToImage("A dragon's egg in a teacup", seed: 0)` gives a `CGImage`.
 
-On the same M3 Pro an image takes 0.46 s with either version, and the peak memory is 4.6 to 4.9 GB (4-bit) or 6.9 GB (8-bit). Given the same
-random state, the codes' probabilities match the Python port closely (mean KL 0.008 for 4-bit, 0.003 for 8-bit, on one prompt), and the
-same codes decode to the same pixels. A seed gives a different image than in Python, because the random generators differ.
+On the same M3 Pro an image takes 0.46 s with either version, and the peak memory is 4.5 GB (4-bit) or 6.9 GB (8-bit). Given the same
+random state, the codes' probabilities match the Python port closely (mean KL 0.007 for 4-bit, 0.002 for 8-bit, on one prompt), and the
+same codes decode to pixels that differ by 0.25 of 255 on average. A seed gives a different image than in Python, because the random generators differ.
 iPhone and iPad are untested.
 
-The tests compare with the Python port. They need its reference file, and the kernels next to the test binary:
+The tests compare with the Python port and need its reference file:
 
 ```bash
 python make_reference.py ../weights/mlx-int4
-swift build --build-system native -c release --build-tests -Xswiftc -enable-testing
-cp .build/metal/mlx/lib/mlx.metallib .build/arm64-apple-macosx/release/JeverationPackageTests.xctest/Contents/MacOS/
-swift test --build-system native -c release -Xswiftc -enable-testing
+swift test -c release -Xswiftc -enable-testing
 ```
 
 ## License
